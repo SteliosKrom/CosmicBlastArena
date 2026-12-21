@@ -83,7 +83,13 @@ protected:
 	TObjectPtr<USkeletalMeshComponent> WeaponMesh = nullptr;
 	
 	UPROPERTY()
-	TObjectPtr<UMaterialInstanceDynamic> DynamicMaterial;
+	TObjectPtr<UMaterialInstanceDynamic> DynamicMaterial = nullptr;
+	
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> DesaturationMID = nullptr;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "VFX")
+	TObjectPtr<UMaterialInterface> DesaturationMaterial;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category="Grenade")
 	TSubclassOf<AGrenadeProjectile> GrenadeProjectileClass;
@@ -196,6 +202,8 @@ public:
 	void UpdateDoubleDamageCountdown();
 	
 	void InitializeDissolveMaterials();
+	
+	void UpdateDesaturation();
 	
 	void ApplyDissolveEffect(float DeltaTime);
 	
