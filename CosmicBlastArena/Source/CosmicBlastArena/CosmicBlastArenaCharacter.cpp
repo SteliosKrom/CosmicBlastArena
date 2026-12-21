@@ -101,6 +101,16 @@ void ACosmicBlastArenaCharacter::BeginPlay()
 		CurrentFOV = DefaultCameraFOV;
 		FollowCamera->SetFieldOfView(CurrentFOV);
 	}
+	
+	if (IsValid(FollowCamera) && IsValid(DesaturationMaterial))
+	{
+		DesaturationMID = UMaterialInstanceDynamic::Create(DesaturationMaterial, this);
+		
+		if (IsValid(DesaturationMID))
+		{
+			FollowCamera->PostProcessSettings.AddBlendable(DesaturationMID, 1.0f);
+		}
+	}
 }
 
 void ACosmicBlastArenaCharacter::Tick(float DeltaTime)
@@ -175,6 +185,8 @@ void ACosmicBlastArenaCharacter::ReceiveDamage_Implementation(float DamageAmount
 	UE_LOG(LogTemp, Warning, TEXT("Actor received damage!"));
 	
 	CurrentHealth = FMath::Clamp(CurrentHealth - DamageAmount, 0.0f, MaxHealth);
+	UpdateDesaturation();
+	
 	OnHealthChanged.Broadcast(CurrentHealth, MaxHealth);
 	OnDamageTaken.Broadcast();
 	
@@ -578,6 +590,16 @@ void ACosmicBlastArenaCharacter::InitializeDissolveMaterials()
 			DissolveMaterials.Add(DynamicMaterial);
 		}
 	}
+}
+
+void ACosmicBlastArenaCharacter::UpdateDesaturation()
+{
+	if (!IsValid(DesaturationMID)) return;
+
+	const float HealthPercentage = CurrentHealth / MaxHealth;
+	const float Desaturation = 1.0f - HealthPercentage;
+
+	DesaturationMID->SetScalarParameterValue(FName("DesaturationParam"), Desaturation);
 }
 
 void ACosmicBlastArenaCharacter::ApplyDissolveEffect(float DeltaTime)
